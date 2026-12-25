@@ -1,17 +1,3 @@
-<?php
-
-require_once "config/database.php";
-
-$sql = "SELECT * FROM trips";
-
-$result = $con->query($sql);
-
-while ($trip = $result->fetch_assoc()) {
-    echo $trip['departure'] . " - ";
-    echo $trip['destination'] . "<br>";
-}
-
-?>
 
 <?php
 
