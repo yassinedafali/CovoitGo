@@ -55,11 +55,15 @@
     -> ADD available_seats INT NOT NULL CHECK (available_seats >= 0);
 >
 
+
+
 => ajouter table reservations: 
 < CREATE table reservations ( id INT PRIMARY KEY AUTO_INCREMENT, user_id int not null,trip_id int not null,seats int check (seats >=0),statut ENUM('Confirmed', 'pen
 ding','Cancelled') NOT NULL);>
 
 =>modefier sur table reservations :
+
+
  ALTER TABLE reservations
     -> ADD CONSTRAINT fk_reservation_user
     -> FOREIGN KEY (user_id) REFERENCES users(id),
@@ -144,4 +148,3 @@ reservations on trips.id=reservations.trip_id group by trips.id;
 => Modifier un prix, puis supprimer un avis.
 update trips  set price=40.00 where price=80.00;
  delete from reviews where rating<5;
- 
