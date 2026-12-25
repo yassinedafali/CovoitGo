@@ -14,7 +14,26 @@ while ($trip = $result->fetch_assoc()) {
 ?>
 
 <?php
+
 require_once "config/database.php";
+
+$departure = $_GET['departure'] ?? '';
+$destination = $_GET['destination'] ?? '';
+
+$sql = "SELECT * FROM trips
+        WHERE departure LIKE ?
+        AND destination LIKE ?";
+
+$stmt = $con->prepare($sql);
+
+$departureSearch = "%" . $departure . "%";
+$destinationSearch = "%" . $destination . "%";
+
+$stmt->bind_param("ss", $departureSearch, $destinationSearch);
+
+$stmt->execute();
+
+$result = $stmt->get_result();
 ?>
 
 <!DOCTYPE html>
@@ -66,48 +85,106 @@ require_once "config/database.php";
         </form>
 
         <!-- Trips -->
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-            <article class="bg-white rounded-2xl border overflow-hidden hover:shadow-lg transition">
-                <div class="bg-emerald-50 p-6">
-                    <div class="flex justify-between items-center">
-                        <span class="text-emerald-700 font-semibold text-sm">Trajet disponible</span>
-                        <span class="text-xl font-bold text-emerald-700">80 DH</span>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+    <?php if ($result->num_rows > 0): ?>
+
+        <?php while ($trip = $result->fetch_assoc()): ?>
+
+            <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-6 hover:shadow-xl transition">
+
+                <!-- Cities -->
+                <div class="flex items-center justify-between mb-6">
+
+                    <div>
+                        <p class="text-sm text-gray-500">Départ</p>
+                        <h3 class="text-xl font-bold text-gray-800">
+                            <?= htmlspecialchars($trip['departure']) ?>
+                        </h3>
                     </div>
 
-                    <div class="flex items-center justify-between mt-8">
-                        <div>
-                            <h2 class="text-xl font-bold">Safi</h2>
-                            <p class="text-sm text-slate-500">Départ</p>
-                        </div>
+                    <span class="text-2xl text-blue-600">→</span>
 
-                        <div class="text-emerald-600 text-2xl">→</div>
-
-                        <div class="text-right">
-                            <h2 class="text-xl font-bold">Marrakech</h2>
-                            <p class="text-sm text-slate-500">Arrivée</p>
-                        </div>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-500">Destination</p>
+                        <h3 class="text-xl font-bold text-gray-800">
+                            <?= htmlspecialchars($trip['destination'] ?? '') ?>
+                        </h3>
                     </div>
+
                 </div>
 
-                <div class="p-6">
-                    <div class="flex justify-between text-sm text-slate-500 mb-3">
-                        <span>📅 25/12/2026</span>
-                        <span>🕘 09:30</span>
-                    </div>
+                <hr class="border-gray-100 mb-5">
 
-                    <div class="flex justify-between text-sm mb-6">
-                        <span>Places disponibles</span>
-                        <strong>3 places</strong>
-                    </div>
+                <!-- Trip information -->
+                <div class="space-y-3 text-gray-600">
 
-                    <button class="w-full bg-emerald-600 text-white py-3 rounded-xl font-semibold hover:bg-emerald-700">
-                        Voir le trajet
-                    </button>
+                    <p>
+                        📅 Date :
+                        <span class="font-medium text-gray-800">
+                            <?= htmlspecialchars($trip['date']) ?>
+                        </span>
+                    </p>
+
+                    <p>
+                        🕒 Heure :
+                        <span class="font-medium text-gray-800">
+                            <?= htmlspecialchars($trip['time']) ?>
+                        </span>
+                    </p>
+
+                    <p>
+                        💺 Places disponibles :
+                        <span class="font-medium text-gray-800">
+                            <?= (int)$trip['available_seats'] ?>
+                        </span>
+                    </p>
+
                 </div>
-            </article>
 
+                <!-- Price and button -->
+                <div class="flex items-center justify-between mt-6">
+
+                    <div>
+                        <p class="text-sm text-gray-500">Prix par personne</p>
+                        <p class="text-2xl font-bold text-blue-600">
+                            <?= number_format((float)$trip['price'], 2) ?> DH
+                        </p>
+                    </div>
+
+                    <?php if ((int)$trip['available_seats'] > 0): ?>
+                        <a href="#"
+                           class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl font-semibold transition">
+                            Réserver
+                        </a>
+                    <?php else: ?>
+                        <span class="bg-red-100 text-red-600 px-4 py-2 rounded-xl font-semibold">
+                            Complet
+                        </span>
+                    <?php endif; ?>
+
+                </div>
+
+            </div>
+
+        <?php endwhile; ?>
+
+    <?php else: ?>
+
+        <div class="col-span-full text-center py-16">
+            <h3 class="text-xl font-bold text-gray-700">
+                Aucun trajet trouvé
+            </h3>
+            <p class="text-gray-500 mt-2">
+                Essayez avec une autre destination.
+            </p>
         </div>
+
+    <?php endif; ?>
+
+</div>
+
     </main>
 
     <footer class="text-center py-8 text-slate-400">
